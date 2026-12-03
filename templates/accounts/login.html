@@ -1,0 +1,137 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detective Login | CaseZero</title>
+
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="login-background"></div>
+<div class="background-overlay"></div>
+
+<header class="login-header">
+    <a href="/" class="logo">CASE<span>ZERO</span></a>
+    <a href="/" class="back-home">← BACK TO HOME</a>
+</header>
+
+<main class="login-container">
+
+    <section class="login-info">
+        <p class="classified-label">
+            <span class="live-dot"></span>
+            CLASSIFIED ACCESS // AUTHORIZED PERSONNEL ONLY
+        </p>
+
+        <h1>WELCOME BACK,<br><span>DETECTIVE.</span></h1>
+
+        <p class="intro-text">
+            Every mystery has an answer. Every clue has a purpose.
+            Sign in to continue your investigation.
+        </p>
+
+        <div class="case-file">
+            <div class="file-heading">
+                <span>CONFIDENTIAL FILE</span>
+                <span>NO. CZ-001</span>
+            </div>
+
+            <div class="file-symbol">CZ</div>
+
+            <h3>YOUR NEXT CASE<br>IS WAITING.</h3>
+
+            <div class="file-footer">
+                CASEZERO INVESTIGATION UNIT
+            </div>
+        </div>
+    </section>
+
+    <section class="login-form-section">
+
+        <div class="form-top">
+            <span>DETECTIVE PORTAL</span>
+            <span>SECURE CONNECTION</span>
+        </div>
+
+        <div class="form-heading">
+            <p class="section-label">IDENTITY VERIFICATION</p>
+            <h2>ACCESS YOUR FILES</h2>
+            <p>Enter your detective credentials below.</p>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% if form.errors %}
+            <div class="message error">
+                Invalid username or password. Please try again.
+            </div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'login' %}">
+            {% csrf_token %}
+
+            <div class="input-group">
+                <label for="username">DETECTIVE USERNAME</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Enter your username"
+                    autocomplete="username"
+                    required
+                    autofocus
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="password">PASSWORD</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+            </div>
+
+            <input type="hidden" name="next" value="{{ next }}">
+
+            <button type="submit" class="login-submit">
+                <span>ACCESS INVESTIGATION PORTAL</span>
+                <span>→</span>
+            </button>
+        </form>
+
+        <div class="form-bottom">
+            <p>NEW TO CASEZERO?</p>
+            <a href="{% url 'register' %}">CREATE DETECTIVE ACCOUNT →</a>
+        </div>
+
+        <div class="security-note">
+            <span>▣</span>
+            YOUR CREDENTIALS ARE SECURE AND ENCRYPTED
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="login-footer">
+    CASEZERO © 2026 — THE TRUTH IS NEVER BURIED FOREVER.
+</footer>
+
+</body>
+</html>

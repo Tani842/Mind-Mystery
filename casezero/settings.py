@@ -144,3 +144,7 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # Time zone
 TIME_ZONE = 'Asia/Kolkata'
 USE_TZ = True
+
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = '/'
