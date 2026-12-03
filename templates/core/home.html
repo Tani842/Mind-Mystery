@@ -1,0 +1,316 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CASEZERO | The Unsolved Files</title>
+
+    <link rel="stylesheet"
+          href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+<nav class="navbar">
+    <a href="#" class="logo">
+        CASE<span>ZERO</span>
+    </a>
+
+    <div class="nav-links">
+        <a href="#">Home</a>
+        <a href="#about">About</a>
+        <a href="#cases">Cases</a>
+        <a href="#investigate">How To Play</a>
+    </div>
+
+    <div class="nav-actions">
+        <a href="/accounts/login/" class="login-btn">Login</a>
+        <a href="/accounts/register/" class="join-btn">
+            JOIN THE INVESTIGATION
+        </a>
+    </div>
+</nav>
+
+
+<!-- HERO SECTION -->
+<section class="hero">
+
+    <div class="hero-bg"></div>
+    <div class="hero-shade"></div>
+    <div class="particles"></div>
+
+    <div class="hero-content">
+
+        <div class="classified-tag">
+            <span class="live-dot"></span>
+            CLASSIFIED INVESTIGATION DIVISION
+        </div>
+
+        <p class="eyebrow">EVERY CRIME HAS A STORY</p>
+
+        <h1>
+            THE TRUTH IS<br>
+            <span id="typing-text"></span>
+            <span class="cursor">|</span>
+        </h1>
+
+        <p class="hero-description">
+            Step into the world of unsolved mysteries.
+            Examine crime scenes, uncover hidden evidence,
+            question suspects and discover the truth.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="/accounts/register/" class="primary-btn">
+                START INVESTIGATING →
+            </a>
+
+            <a href="#about" class="secondary-btn">
+                DISCOVER CASEZERO
+            </a>
+        </div>
+
+        <div class="hero-stats">
+            <div>
+                <h3>01</h3>
+                <p>FIND CLUES</p>
+            </div>
+
+            <div>
+                <h3>02</h3>
+                <p>CONNECT EVIDENCE</p>
+            </div>
+
+            <div>
+                <h3>03</h3>
+                <p>REVEAL THE TRUTH</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="file-stamp">
+        FILE NO. 0001<br>
+        STATUS: CLASSIFIED
+    </div>
+
+    <div class="scroll-indicator">
+        SCROLL TO INVESTIGATE ↓
+    </div>
+
+</section>
+
+
+<!-- ABOUT SECTION -->
+<section class="about section-padding" id="about">
+
+    <p class="section-label">WELCOME TO THE UNKNOWN</p>
+
+    <h2>
+        EVERY DETAIL<br>
+        <span>MATTERS.</span>
+    </h2>
+
+    <p class="section-description">
+        Behind every mystery lies a story.
+        Behind every story lies a secret.
+        Your mission is to uncover it.
+    </p>
+
+    <div class="about-grid">
+
+        <div class="about-card reveal">
+            <div class="card-icon">⌕</div>
+            <h3>EXAMINE THE SCENE</h3>
+            <p>Explore crime scenes and discover hidden clues.</p>
+        </div>
+
+        <div class="about-card reveal">
+            <div class="card-icon">▤</div>
+            <h3>STUDY THE EVIDENCE</h3>
+            <p>Inspect documents, photographs and witness statements.</p>
+        </div>
+
+        <div class="about-card reveal">
+            <div class="card-icon">◈</div>
+            <h3>IDENTIFY THE CULPRIT</h3>
+            <p>Connect the evidence and solve the mystery.</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- INVESTIGATION BOARD -->
+<section class="investigation section-padding" id="investigate">
+
+    <div class="investigation-heading reveal">
+        <p class="section-label">THE INVESTIGATION BEGINS</p>
+        <h2>CONNECT THE <span>DOTS.</span></h2>
+        <p>One clue can change everything.</p>
+    </div>
+
+    <div class="evidence-board reveal">
+
+        <div class="board-stamp">CONFIDENTIAL</div>
+
+        <div class="evidence-item evidence-one">
+            <div class="evidence-photo">PHOTO 001</div>
+            <p>CRIME SCENE</p>
+        </div>
+
+        <div class="evidence-item evidence-two">
+            <div class="evidence-photo">PHOTO 002</div>
+            <p>PERSON OF INTEREST</p>
+        </div>
+
+        <div class="evidence-item evidence-three">
+            <div class="evidence-photo">FILE 003</div>
+            <p>WITNESS STATEMENT</p>
+        </div>
+
+        <div class="evidence-note">
+            <h3>CASE NOTES</h3>
+            <p>Time of incident: Unknown</p>
+            <p>Suspects identified: 03</p>
+            <p>Evidence collected: 07</p>
+            <p class="red-text">THE TRUTH IS STILL HIDDEN.</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- FEATURED CASES -->
+<section class="cases section-padding" id="cases">
+
+    <p class="section-label">OPEN INVESTIGATIONS</p>
+
+    <h2>CHOOSE YOUR <span>CASE.</span></h2>
+
+    <p class="section-description">
+        Every case has a different mystery.
+        Are you ready to solve yours?
+    </p>
+
+    <div class="case-grid">
+
+        <div class="case-card reveal">
+            <div class="case-image easy-image">
+                <span>EASY</span>
+            </div>
+            <div class="case-info">
+                <p>CASE FILE 001</p>
+                <h3>THE FIRST CLUE</h3>
+                <p>Every great detective starts somewhere.</p>
+                <a href="/accounts/register/">INVESTIGATE →</a>
+            </div>
+        </div>
+
+        <div class="case-card reveal">
+            <div class="case-image medium-image">
+                <span>MEDIUM</span>
+            </div>
+            <div class="case-info">
+                <p>CASE FILE 002</p>
+                <h3>THE SILENT WITNESS</h3>
+                <p>Not every witness tells the whole truth.</p>
+                <a href="/accounts/register/">INVESTIGATE →</a>
+            </div>
+        </div>
+
+        <div class="case-card reveal">
+            <div class="case-image hard-image">
+                <span>DIFFICULT</span>
+            </div>
+            <div class="case-info">
+                <p>CASE FILE 003</p>
+                <h3>THE FINAL ALIBI</h3>
+                <p>Some mysteries refuse to be solved.</p>
+                <a href="/accounts/register/">INVESTIGATE →</a>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- HOW TO PLAY -->
+<section class="how-to section-padding">
+
+    <p class="section-label">YOUR MISSION</p>
+
+    <h2>THINK LIKE A <span>DETECTIVE.</span></h2>
+
+    <div class="steps-grid">
+
+        <div class="step reveal">
+            <span>01</span>
+            <h3>INVESTIGATE</h3>
+            <p>Explore the crime scene and examine every detail.</p>
+        </div>
+
+        <div class="step reveal">
+            <span>02</span>
+            <h3>COLLECT</h3>
+            <p>Study the evidence and investigate the suspects.</p>
+        </div>
+
+        <div class="step reveal">
+            <span>03</span>
+            <h3>DEDUCE</h3>
+            <p>Answer riddles and connect the hidden clues.</p>
+        </div>
+
+        <div class="step reveal">
+            <span>04</span>
+            <h3>EXPOSE</h3>
+            <p>Identify the culprit and close the case.</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- FINAL CTA -->
+<section class="final-cta">
+
+    <p class="section-label">THE FILES ARE WAITING</p>
+
+    <h2>WILL YOU FIND<br><span>THE TRUTH?</span></h2>
+
+    <a href="/accounts/register/" class="primary-btn">
+        BECOME A DETECTIVE →
+    </a>
+
+</section>
+
+
+<!-- FOOTER -->
+<footer class="footer">
+
+    <div class="footer-logo">
+        CASE<span>ZERO</span>
+    </div>
+
+    <p>THE UNSOLVED FILES</p>
+
+    <p class="copyright">
+        © 2026 CASEZERO. ALL RIGHTS RESERVED.
+    </p>
+
+</footer>
+
+
+<script src="{% static 'js/main.js' %}"></script>
+
+</body>
+</html>
