@@ -303,51 +303,69 @@
         </p>
     </div>
 
-    <div class="case-grid">
+    
+<div class="case-grid">
+    
 
-        <article class="case-card reveal">
-            <div class="case-image easy-image">
-                <span class="case-index">FILE 001</span>
-                <span class="difficulty">EASY / LEVEL 01</span>
-            </div>
-            <div class="case-info">
-                <p>THE BEGINNING</p>
-                <h3>THE FIRST CLUE</h3>
-                <p>A quiet scene. A missing detail. Your first chance
-                to prove that you notice what others don't.</p>
-                <a href="/accounts/register/">ACCESS CASE FILE <b>↗</b></a>
-            </div>
-        </article>
+    {% for case in cases %}
 
-        <article class="case-card reveal">
-            <div class="case-image medium-image">
-                <span class="case-index">FILE 002</span>
-                <span class="difficulty">MEDIUM / LEVEL 02</span>
-            </div>
-            <div class="case-info">
-                <p>NOTHING ADDS UP</p>
-                <h3>THE SILENT WITNESS</h3>
-                <p>Three accounts, one timeline and a witness
-                whose story changes every time.</p>
-                <a href="/accounts/register/">ACCESS CASE FILE <b>↗</b></a>
-            </div>
-        </article>
+    <article class="case-card reveal">
 
-        <article class="case-card reveal">
-            <div class="case-image hard-image">
-                <span class="case-index">FILE 003</span>
-                <span class="difficulty">DIFFICULT / LEVEL 03</span>
-            </div>
-            <div class="case-info">
-                <p>NO WAY BACK</p>
-                <h3>THE FINAL ALIBI</h3>
-                <p>Every suspect has a motive. Every clue raises another
-                question. Trust your deductions.</p>
-                <a href="/accounts/register/">ACCESS CASE FILE <b>↗</b></a>
-            </div>
-        </article>
+        <div class="case-image
+            {% if case.difficulty == 'easy' %}
+                easy-image
+            {% elif case.difficulty == 'medium' %}
+                medium-image
+            {% else %}
+                hard-image
+            {% endif %}">
 
-    </div>
+            <span class="case-index">
+                FILE {{ case.case_number }}
+            </span>
+
+            <span class="difficulty">
+                {{ case.get_difficulty_display|upper }}
+                / LEVEL
+                {% if case.difficulty == 'easy' %}
+                    01
+                {% elif case.difficulty == 'medium' %}
+                    02
+                {% else %}
+                    03
+                {% endif %}
+            </span>
+
+        </div>
+
+        <div class="case-info">
+
+            <p>CLASSIFIED INVESTIGATION</p>
+
+            <h3>{{ case.title|upper }}</h3>
+
+            <p>
+                {{ case.case_description|default:case.opening_story|truncatewords:25 }}
+            </p>
+
+            <a href="{% url 'case_detail' case.id %}">
+    ACCESS CASE FILE <b>↗</b>
+</a>
+
+        </div>
+
+    </article>
+
+    {% empty %}
+
+    <p class="no-cases">
+        NO ACTIVE INVESTIGATIONS AVAILABLE.
+    </p>
+
+    {% endfor %}
+
+</div>
+
 </section>
 
 <section class="how-to section-padding">

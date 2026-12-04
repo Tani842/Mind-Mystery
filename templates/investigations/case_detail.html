@@ -1,0 +1,799 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ case.title }} | CASEZERO</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+
+    <script>document.documentElement.classList.add('js');</script>
+
+    <style>
+        :root {
+            --red: #ff3d5a;
+            --red2: #d51f36;
+            --red-dark: #7d0d1f;
+            --gold: #ffc233;
+            --cyan: #34e0ff;
+            --bg: #07090f;
+            --line: #2b3142;
+            --muted: #98a0b3;
+            --game: 'Orbitron', Arial, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { scroll-behavior: smooth; background: var(--bg); }
+
+        body {
+            background:
+                radial-gradient(ellipse at 20% 0%, rgba(255, 61, 90, .12), transparent 55%),
+                radial-gradient(ellipse at 90% 40%, rgba(52, 224, 255, .06), transparent 50%),
+                var(--bg);
+            color: #f2f0ed;
+            font-family: 'Inter', Arial, sans-serif;
+            line-height: 1.75;
+            overflow-x: hidden;
+        }
+
+        /* ============ BACKGROUND LAYERS ============ */
+        #bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+        .floor {
+            position: fixed;
+            left: -50%; right: -50%; bottom: -8vh;
+            height: 55vh;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                linear-gradient(rgba(255, 61, 90, .45) 1px, transparent 1px) 0 0 / 70px 70px,
+                linear-gradient(90deg, rgba(255, 61, 90, .45) 1px, transparent 1px) 0 0 / 70px 70px;
+            transform: perspective(520px) rotateX(72deg);
+            transform-origin: 50% 100%;
+            animation: floorMove 2.2s linear infinite;
+            -webkit-mask-image: linear-gradient(to top, #000 5%, transparent 85%);
+            mask-image: linear-gradient(to top, #000 5%, transparent 85%);
+            opacity: .55;
+        }
+        @keyframes floorMove { to { background-position: 0 70px, 0 0; } }
+
+        .spot {
+            position: fixed; inset: 0; z-index: 1; pointer-events: none;
+            background: radial-gradient(520px circle at var(--cx, 50%) var(--cy, 25%), rgba(255, 61, 90, .09), transparent 60%);
+        }
+
+        body::after {
+            content: ""; position: fixed; inset: 0; z-index: 70; pointer-events: none;
+            background: repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0, rgba(255,255,255,.022) 1px, transparent 1px, transparent 3px);
+        }
+
+        .progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 80; background: rgba(255,255,255,.05); }
+        .progress i {
+            display: block; height: 100%; transform-origin: left; transform: scaleX(0);
+            background: linear-gradient(90deg, var(--red2), var(--gold));
+            box-shadow: 0 0 12px var(--red);
+        }
+
+        /* ============ HUD BAR ============ */
+        .hud {
+            position: sticky; top: 0; z-index: 50;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 28px;
+            background: rgba(7, 9, 15, .72);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--line);
+            font-family: var(--game); font-size: 11px; letter-spacing: 3px;
+        }
+        .back { color: var(--red); text-decoration: none; transition: .2s; }
+        .back:hover { text-shadow: 0 0 12px var(--red); letter-spacing: 4px; }
+        .online { color: var(--muted); display: flex; align-items: center; gap: 8px; }
+        .online::before {
+            content: ""; width: 8px; height: 8px; border-radius: 50%;
+            background: #39ff88; box-shadow: 0 0 10px #39ff88; animation: blink 1.4s infinite;
+        }
+        @keyframes blink { 50% { opacity: .25; } }
+
+        /* ============ LAYOUT ============ */
+        .case-container {
+            position: relative; z-index: 2;
+            max-width: 1120px; margin: 0 auto; padding: 30px 24px 90px;
+        }
+
+        /* ============ HERO ============ */
+        .hero {
+            display: grid; grid-template-columns: 1.15fr .85fr; align-items: center;
+            gap: 20px; min-height: 560px;
+        }
+
+        .tag {
+            display: inline-block; font-family: var(--game); font-size: 11px; font-weight: 700;
+            letter-spacing: 4px; color: var(--red);
+            padding: 6px 14px; border-left: 3px solid var(--red);
+            background: linear-gradient(90deg, rgba(255,61,90,.2), transparent);
+            margin-bottom: 22px;
+            animation: slideIn .8s cubic-bezier(.2,.8,.2,1) backwards;
+        }
+        .tag::after { content: "_"; margin-left: 4px; animation: blink 1s steps(1) infinite; }
+
+        .title {
+            position: relative;
+            font-family: var(--game); font-weight: 900;
+            font-size: clamp(36px, 5.6vw, 74px); line-height: 1.05;
+            text-transform: uppercase; color: #fff; word-break: break-word;
+            text-shadow:
+                0 1px 0 #cfcfd6, 0 2px 0 #aeaeb8, 0 3px 0 #8e8e99, 0 4px 0 #6f6f7b,
+                0 5px 0 #50505c, 0 6px 0 #34343e, 0 14px 22px rgba(0,0,0,.85);
+            animation: slideIn .9s cubic-bezier(.2,.8,.2,1) .1s backwards;
+        }
+        .title::before, .title::after {
+            content: attr(data-text); position: absolute; inset: 0; pointer-events: none;
+            text-shadow: none; opacity: .85;
+        }
+        .title::before { color: var(--cyan); animation: glitchA 5s steps(1) 2s infinite; clip-path: inset(0 0 100% 0); }
+        .title::after  { color: var(--red);  animation: glitchB 5s steps(1) 2s infinite; clip-path: inset(0 0 100% 0); }
+        @keyframes glitchA {
+            0%, 90%, 100% { clip-path: inset(0 0 100% 0); translate: 0 0; }
+            91% { clip-path: inset(10% 0 60% 0); translate: -5px 0; }
+            93% { clip-path: inset(55% 0 20% 0); translate: 5px 0; }
+            95% { clip-path: inset(30% 0 45% 0); translate: -3px 0; }
+        }
+        @keyframes glitchB {
+            0%, 90%, 100% { clip-path: inset(0 0 100% 0); translate: 0 0; }
+            92% { clip-path: inset(60% 0 10% 0); translate: 5px 0; }
+            94% { clip-path: inset(15% 0 65% 0); translate: -5px 0; }
+            96% { clip-path: inset(40% 0 35% 0); translate: 3px 0; }
+        }
+
+        .chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+        .chip {
+            padding: 10px 22px 10px 16px; min-width: 130px;
+            background: linear-gradient(135deg, rgba(255,61,90,.16), rgba(255,255,255,.03));
+            border: 1px solid rgba(255,61,90,.4);
+            clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+            transition: transform .3s, background .3s;
+            animation: slideIn .8s cubic-bezier(.2,.8,.2,1) backwards;
+        }
+        .chip:nth-child(1) { animation-delay: .5s; }
+        .chip:nth-child(2) { animation-delay: .62s; }
+        .chip:nth-child(3) { animation-delay: .74s; }
+        .chip:hover { transform: translateY(-4px) scale(1.04); background: rgba(255,61,90,.28); }
+        .chip small { display: block; font-size: 9px; letter-spacing: 3px; color: var(--muted); font-family: var(--game); }
+        .chip b { font-family: var(--game); font-size: 14px; letter-spacing: 1.5px; color: #fff; }
+
+        @keyframes slideIn { from { opacity: 0; translate: -50px 0; } to { opacity: 1; translate: 0 0; } }
+
+        /* ============ 3D SCENE ============ */
+        .scene { position: relative; height: 460px; perspective: 1000px; display: grid; place-items: center; }
+        .stage {
+            position: relative; width: 170px; height: 170px;
+            transform-style: preserve-3d;
+            transform: rotateX(calc(var(--my, 0) * 1deg)) rotateY(calc(var(--mx, 0) * 1deg));
+            transition: transform .2s ease-out;
+        }
+        .cube { --h: 85px; position: absolute; inset: 0; transform-style: preserve-3d; animation: cubeSpin 16s linear infinite; }
+        .cube.inner { --h: 36px; inset: 49px; animation: cubeSpinRev 7s linear infinite; }
+
+        .face {
+            position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
+            border: 2px solid var(--red);
+            background: rgba(255, 61, 90, .07);
+            box-shadow: inset 0 0 34px rgba(255,61,90,.4), 0 0 22px rgba(255,61,90,.3);
+            font-family: var(--game); font-weight: 900; font-size: 13px; letter-spacing: 3px; color: #fff;
+            text-shadow: 0 0 10px var(--red);
+            padding: 8px; line-height: 1.4;
+        }
+        .cube.inner .face { background: linear-gradient(135deg, var(--red), var(--red2)); box-shadow: 0 0 28px rgba(255,61,90,.9); border-color: #fff; }
+        .f1 { transform: translateZ(var(--h)); }
+        .f2 { transform: rotateY(90deg)  translateZ(var(--h)); }
+        .f3 { transform: rotateY(180deg) translateZ(var(--h)); }
+        .f4 { transform: rotateY(-90deg) translateZ(var(--h)); }
+        .f5 { transform: rotateX(90deg)  translateZ(var(--h)); }
+        .f6 { transform: rotateX(-90deg) translateZ(var(--h)); }
+
+        @keyframes cubeSpin    { from { transform: rotateX(0) rotateY(0) rotateZ(0); } to { transform: rotateX(360deg) rotateY(360deg) rotateZ(0); } }
+        @keyframes cubeSpinRev { from { transform: rotateX(360deg) rotateY(0); } to { transform: rotateX(0) rotateY(-360deg); } }
+
+        .ring {
+            position: absolute; left: 50%; top: 50%; border-radius: 50%;
+            translate: -50% -50%;
+            border: 2px solid rgba(255,61,90,.55);
+            box-shadow: 0 0 24px rgba(255,61,90,.35), inset 0 0 24px rgba(255,61,90,.2);
+        }
+        .r1 { width: 290px; height: 290px; animation: ringA 12s linear infinite; border-style: dashed; }
+        .r2 { width: 380px; height: 380px; animation: ringB 18s linear infinite; border-color: rgba(52,224,255,.5); box-shadow: 0 0 24px rgba(52,224,255,.3); }
+        .r3 { width: 460px; height: 460px; animation: ringA 26s linear infinite reverse; border-color: rgba(255,194,51,.4); border-style: dotted; }
+        @keyframes ringA { from { transform: rotateX(72deg) rotateZ(0); } to { transform: rotateX(72deg) rotateZ(360deg); } }
+        @keyframes ringB { from { transform: rotateY(72deg) rotateZ(0); } to { transform: rotateY(72deg) rotateZ(-360deg); } }
+
+        .shard {
+            position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px;
+            background: linear-gradient(135deg, var(--red), transparent);
+            border: 1px solid var(--red); box-shadow: 0 0 14px rgba(255,61,90,.7);
+            animation: shard 6s ease-in-out var(--d) infinite alternate;
+        }
+        @keyframes shard {
+            from { transform: translate3d(var(--x), var(--y), var(--z)) rotateX(0) rotateY(0); }
+            to   { transform: translate3d(var(--x), calc(var(--y) - 36px), var(--z)) rotateX(360deg) rotateY(200deg); }
+        }
+        .ground-shadow {
+            position: absolute; left: 50%; bottom: 30px; width: 220px; height: 40px; translate: -50% 0;
+            background: radial-gradient(ellipse, rgba(255,61,90,.45), transparent 70%); filter: blur(8px);
+            animation: shadowPulse 4s ease-in-out infinite;
+        }
+        @keyframes shadowPulse { 50% { transform: scale(1.25); opacity: .6; } }
+
+        /* ============ CRIME TAPE ============ */
+        .tape {
+            position: relative; overflow: hidden; margin: 10px -30px 50px;
+            transform: rotate(-1.6deg);
+            background: var(--gold); color: #111;
+            font-family: var(--game); font-weight: 900; font-size: 13px; letter-spacing: 4px;
+            padding: 9px 0; white-space: nowrap;
+            box-shadow: 0 8px 0 #111, 0 14px 30px rgba(0,0,0,.6);
+            border-top: 4px solid #111; border-bottom: 4px solid #111;
+        }
+        .tape-inner { display: inline-block; animation: tape 22s linear infinite; }
+        @keyframes tape { to { transform: translateX(-50%); } }
+
+        /* ============ PANELS (3D TILT) ============ */
+        .panel {
+            --rx: 0deg; --ry: 0deg; --gx: 50%; --gy: 50%;
+            position: relative; margin: 34px 0; padding: 30px 30px 28px;
+            border-radius: 14px; border: 1px solid var(--line); border-left: 3px solid var(--red);
+            background: linear-gradient(160deg, rgba(24,28,41,.94), rgba(12,14,22,.94));
+            transform-style: preserve-3d;
+            transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));
+            transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .4s, opacity .8s, translate .8s;
+            box-shadow:
+                1px 1px 0 #1f2331, 2px 2px 0 #1b1f2c, 3px 3px 0 #171a25, 4px 4px 0 #131620, 5px 5px 0 #0f121a,
+                0 26px 50px rgba(0,0,0,.6);
+        }
+        .panel.hot { transition: transform .08s linear, box-shadow .4s; box-shadow: 1px 1px 0 #1f2331, 2px 2px 0 #1b1f2c, 3px 3px 0 #171a25, 4px 4px 0 #131620, 5px 5px 0 #0f121a, 0 30px 60px rgba(0,0,0,.7), 0 0 50px rgba(255,61,90,.22); }
+        .panel::before {
+            content: ""; position: absolute; top: -8px; left: -8px; width: 22px; height: 22px;
+            border-top: 3px solid var(--red); border-left: 3px solid var(--red);
+            filter: drop-shadow(0 0 6px var(--red)); pointer-events: none;
+        }
+        .panel::after, .card::after {
+            content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+            background: radial-gradient(380px circle at var(--gx) var(--gy), rgba(255,255,255,.11), transparent 55%);
+        }
+        .panel.hot::after, .card.hot::after { opacity: 1; }
+
+        h2 {
+            display: flex; align-items: center; gap: 14px;
+            font-family: var(--game); font-size: 20px; letter-spacing: 3px; color: var(--red);
+            text-shadow: 0 0 18px rgba(255,61,90,.45); margin-bottom: 22px;
+            transform: translateZ(34px);
+        }
+        h2 .num {
+            font-size: 12px; color: #000; background: var(--red); padding: 4px 10px; letter-spacing: 2px;
+            clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+            text-shadow: none; box-shadow: 0 0 16px var(--red);
+        }
+        h3 { font-family: var(--game); font-size: 16px; letter-spacing: 1.5px; margin-bottom: 6px; color: #fff; }
+        p { color: #d3d5dd; }
+
+        .rec { position: absolute; top: 24px; right: 28px; font-family: var(--game); font-size: 10px; letter-spacing: 3px; color: var(--red); transform: translateZ(20px); }
+        .rec::before { content: "●"; margin-right: 6px; animation: blink 1s steps(1) infinite; }
+
+        .story { font-size: 16.5px; padding: 18px 20px; border-left: 2px solid rgba(255,61,90,.5); background: rgba(0,0,0,.25); border-radius: 6px; transform: translateZ(14px); }
+
+        /* ============ VICTIM ============ */
+        .victim { display: grid; grid-template-columns: 150px 1fr; gap: 28px; align-items: center; transform: translateZ(14px); }
+        .outline {
+            width: 150px; height: 150px; display: grid; place-items: center;
+            font-family: var(--game); font-weight: 900; font-size: 64px; color: rgba(255,255,255,.9);
+            border: 3px dashed rgba(255,255,255,.55); border-radius: 50%;
+            box-shadow: 0 0 0 8px rgba(255,61,90,.12), inset 0 0 30px rgba(255,61,90,.35), 0 0 30px rgba(255,61,90,.25);
+            animation: spinSlow 30s linear infinite;
+        }
+        .outline span { animation: spinSlow 30s linear infinite reverse; }
+        @keyframes spinSlow { to { transform: rotate(360deg); } }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+        .stat { padding: 14px 18px; background: rgba(0,0,0,.3); border: 1px solid var(--line); border-radius: 8px; transition: .3s; }
+        .stat:hover { border-color: var(--red); transform: translateY(-4px); box-shadow: 0 10px 24px rgba(255,61,90,.2); }
+        .stat span { display: block; font-family: var(--game); font-size: 9px; letter-spacing: 3px; color: var(--muted); }
+        .stat b { font-family: var(--game); font-size: 17px; letter-spacing: 1px; color: #fff; }
+
+        /* ============ CARDS ============ */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 24px; transform-style: preserve-3d; }
+        .grid > p.empty, .empty { grid-column: 1 / -1; color: var(--muted); }
+
+        .card {
+            --rx: 0deg; --ry: 0deg; --gx: 50%; --gy: 50%;
+            position: relative; padding: 22px; border-radius: 12px;
+            background: linear-gradient(160deg, #1a1f2d, #10131c);
+            border: 1px solid var(--line);
+            transform-style: preserve-3d;
+            transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+            transition: transform .45s cubic-bezier(.2,.8,.2,1), border-color .3s, box-shadow .3s, opacity .8s, translate .8s;
+            box-shadow: 2px 2px 0 #141824, 4px 4px 0 #0f121a, 0 16px 30px rgba(0,0,0,.55);
+        }
+        .card.hot { transition: transform .08s linear, border-color .3s, box-shadow .3s; border-color: var(--red); box-shadow: 2px 2px 0 #141824, 4px 4px 0 #0f121a, 0 24px 44px rgba(0,0,0,.65), 0 0 34px rgba(255,61,90,.28); }
+
+        .badge {
+            display: inline-block; font-family: var(--game); font-size: 9px; letter-spacing: 3px; color: #000;
+            background: var(--red); padding: 3px 12px; margin-bottom: 14px; transform: translateZ(26px);
+            clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+        }
+        .badge.gold { background: var(--gold); }
+        .badge.cyan { background: var(--cyan); }
+
+        .suspect-top { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; transform: translateZ(22px); }
+        .hex {
+            width: 62px; height: 70px; flex: none; display: grid; place-items: center;
+            clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+            background: linear-gradient(160deg, var(--red), var(--red-dark));
+            font-family: var(--game); font-weight: 900; font-size: 26px; color: #fff;
+            filter: drop-shadow(0 0 10px rgba(255,61,90,.7));
+        }
+        .meta { display: flex; flex-wrap: wrap; gap: 8px; }
+        .pill { font-size: 11px; font-family: var(--game); letter-spacing: 1px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 20px; color: var(--muted); background: rgba(0,0,0,.3); }
+
+        .statement {
+            margin-top: 14px; padding: 12px 14px; border-radius: 6px;
+            background: rgba(255,61,90,.07); border-left: 3px solid var(--red); font-size: 14px;
+            transform: translateZ(12px);
+        }
+        .statement strong { display: block; font-family: var(--game); font-size: 9px; letter-spacing: 3px; color: var(--red); margin-bottom: 4px; }
+
+        /* evidence */
+        .img {
+            position: relative; margin-top: 14px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line);
+            cursor: zoom-in; transform: translateZ(18px); background: #000;
+        }
+        .img img { display: block; width: 100%; max-height: 240px; object-fit: cover; transition: transform .6s, filter .4s; filter: saturate(.85) contrast(1.05); }
+        .img:hover img { transform: scale(1.12); filter: saturate(1.1); }
+        .img::after {
+            content: ""; position: absolute; left: 0; right: 0; height: 40%; top: -40%; pointer-events: none;
+            background: linear-gradient(to bottom, transparent, rgba(52,224,255,.28), transparent);
+            animation: scan 3.4s linear infinite;
+        }
+        @keyframes scan { to { top: 100%; } }
+        .zoom { position: absolute; right: 10px; bottom: 10px; z-index: 2; font-family: var(--game); font-size: 9px; letter-spacing: 2px; background: rgba(0,0,0,.7); padding: 4px 10px; border: 1px solid var(--cyan); color: var(--cyan); }
+
+        /* witness */
+        .witness { display: flex; gap: 18px; align-items: flex-start; transform: translateZ(10px); }
+        .avatar {
+            width: 54px; height: 54px; flex: none; border-radius: 50%; display: grid; place-items: center;
+            font-family: var(--game); font-weight: 900; font-size: 22px; color: #000;
+            background: conic-gradient(var(--cyan), #3a7bff, var(--cyan));
+            box-shadow: 0 0 18px rgba(52,224,255,.55);
+        }
+        .bubble { position: relative; flex: 1; padding: 14px 18px; border-radius: 4px 14px 14px 14px; background: rgba(52,224,255,.06); border: 1px solid rgba(52,224,255,.28); }
+        .wave { display: inline-flex; gap: 3px; align-items: center; height: 16px; margin-left: 12px; vertical-align: middle; }
+        .wave i { width: 3px; height: 100%; background: var(--cyan); border-radius: 2px; animation: wave 1s ease-in-out infinite; }
+        .wave i:nth-child(2) { animation-delay: .12s; } .wave i:nth-child(3) { animation-delay: .24s; }
+        .wave i:nth-child(4) { animation-delay: .36s; } .wave i:nth-child(5) { animation-delay: .48s; }
+        @keyframes wave { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
+        .witness + .witness { margin-top: 22px; }
+
+        /* ============ MISSION ============ */
+        .mission-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin: 10px 0 26px; transform: translateZ(14px); }
+        .m-stat { display: flex; align-items: center; gap: 22px; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: rgba(0,0,0,.3); }
+        .m-stat span { font-family: var(--game); font-size: 10px; letter-spacing: 3px; color: var(--muted); display: block; }
+        .m-stat strong { font-family: var(--game); font-size: 34px; color: var(--gold); text-shadow: 0 0 18px rgba(255,194,51,.5); }
+
+        .timer {
+            width: 96px; height: 96px; flex: none; border-radius: 50%; display: grid; place-items: center; text-align: center;
+            background: conic-gradient(var(--red) 0 70%, rgba(255,255,255,.08) 70% 100%);
+            position: relative; animation: spinSlow 14s linear infinite;
+        }
+        .timer::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: #0e111a; }
+        .timer div { position: relative; z-index: 1; animation: spinSlow 14s linear infinite reverse; line-height: 1.1; }
+        .timer b { font-family: var(--game); font-size: 26px; display: block; }
+        .timer small { font-family: var(--game); font-size: 9px; letter-spacing: 3px; color: var(--muted); }
+
+        .coin { position: relative; width: 84px; height: 84px; flex: none; transform-style: preserve-3d; animation: coinSpin 3.2s linear infinite; }
+        .coin span { position: absolute; inset: 0; border-radius: 50%; }
+        .coin .ce { background: #a87500; transform: translateZ(var(--z)); }
+        .coin .cf, .coin .cb {
+            display: grid; place-items: center; font-family: var(--game); font-weight: 900; font-size: 34px; color: #7a5200;
+            background: radial-gradient(circle at 35% 30%, #fff3b0, var(--gold) 45%, #c78a00);
+            border: 5px double #b57c00; box-shadow: 0 0 26px rgba(255,194,51,.55);
+        }
+        .coin .cf { transform: translateZ(5px); }
+        .coin .cb { transform: rotateY(180deg) translateZ(5px); }
+        @keyframes coinSpin { to { transform: rotateY(360deg); } }
+
+        .start-btn {
+            position: relative; display: inline-block; margin-top: 8px; padding: 18px 44px;
+            font-family: var(--game); font-weight: 900; font-size: 14px; letter-spacing: 4px; color: #fff;
+            text-decoration: none; text-transform: uppercase; border-radius: 10px;
+            background:
+                linear-gradient(100deg, transparent 35%, rgba(255,255,255,.4) 50%, transparent 65%) -150% 0 / 200% 100% no-repeat,
+                linear-gradient(180deg, var(--red), var(--red2));
+            text-shadow: 0 2px 0 rgba(0,0,0,.35);
+            transform: translateZ(40px);
+            transition: transform .12s, box-shadow .12s, filter .2s;
+            box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 7px 0 var(--red-dark), 0 12px 0 #430812, 0 20px 30px rgba(255,61,90,.4);
+            animation: btnShine 3.2s ease-in-out infinite;
+        }
+        .start-btn::after {
+            content: ""; position: absolute; inset: -5px; border-radius: 14px; pointer-events: none;
+            border: 2px solid rgba(255,61,90,.8); animation: ping 2s ease-out infinite;
+        }
+        @keyframes btnShine { 0% { background-position: -150% 0, 0 0; } 55%, 100% { background-position: 250% 0, 0 0; } }
+        @keyframes ping { 0% { opacity: .9; scale: 1; } 100% { opacity: 0; scale: 1.1 1.5; } }
+        .start-btn:hover { filter: brightness(1.15); transform: translateZ(40px) translateY(-3px); box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 10px 0 var(--red-dark), 0 15px 0 #430812, 0 26px 40px rgba(255,61,90,.6); }
+        .start-btn:active { transform: translateZ(40px) translateY(7px); box-shadow: 0 1px 0 rgba(255,255,255,.3) inset, 0 0 0 var(--red-dark), 0 5px 0 #430812, 0 8px 14px rgba(255,61,90,.35); }
+
+        .end { text-align: center; margin-top: 60px; font-family: var(--game); font-size: 11px; letter-spacing: 5px; color: var(--muted); }
+        .end::after { content: "_"; animation: blink 1s steps(1) infinite; }
+
+        /* ============ LIGHTBOX ============ */
+        .lightbox { position: fixed; inset: 0; z-index: 100; display: none; place-items: center; background: rgba(3,4,8,.92); backdrop-filter: blur(6px); cursor: zoom-out; padding: 30px; }
+        .lightbox.open { display: grid; animation: fade .25s; }
+        .lightbox img { max-width: 100%; max-height: 90vh; border: 2px solid var(--red); box-shadow: 0 0 60px rgba(255,61,90,.4); border-radius: 6px; }
+        @keyframes fade { from { opacity: 0; } }
+
+        /* ============ REVEAL ON SCROLL ============ */
+        .js .reveal { opacity: 0; translate: 0 50px; }
+        .js .reveal.in { opacity: 1; translate: 0 0; }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 900px) {
+            .hero { grid-template-columns: 1fr; min-height: 0; }
+            .scene { height: 340px; order: -1; transform: scale(.78); }
+            .mission-grid { grid-template-columns: 1fr; }
+            .victim { grid-template-columns: 1fr; justify-items: center; }
+            .hud { padding: 12px 16px; }
+            .panel { padding: 24px 20px; }
+            .rec { display: none; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+            .js .reveal { opacity: 1; translate: 0 0; }
+            html { scroll-behavior: auto; }
+        }
+    </style>
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+<div class="floor"></div>
+<div class="spot"></div>
+<div class="progress"><i></i></div>
+
+<div class="hud">
+    <a href="/" class="back">← BACK TO HEADQUARTERS</a>
+    <span class="online">AGENT ONLINE</span>
+</div>
+
+<div class="case-container">
+
+    <!-- ================= HERO ================= -->
+    <header class="hero">
+        <div>
+            <p class="tag">CASEZERO / CLASSIFIED FILE</p>
+
+            <h1 class="title" data-text="{{ case.title|upper }}">{{ case.title|upper }}</h1>
+
+            <div class="chips">
+                <div class="chip"><small>CASE FILE</small><b>{{ case.case_number }}</b></div>
+                <div class="chip"><small>DIFFICULTY</small><b>{{ case.get_difficulty_display|upper }}</b></div>
+                <div class="chip"><small>LOCATION</small><b>{{ case.location }}</b></div>
+            </div>
+        </div>
+
+        <div class="scene" aria-hidden="true">
+            <div class="stage" id="stage">
+                <span class="ring r1"></span>
+                <span class="ring r2"></span>
+                <span class="ring r3"></span>
+
+                <div class="cube">
+                    <div class="face f1">CASE<br>ZERO</div>
+                    <div class="face f2">{{ case.case_number }}</div>
+                    <div class="face f3">CLASSIFIED</div>
+                    <div class="face f4">TOP<br>SECRET</div>
+                    <div class="face f5">EVIDENCE</div>
+                    <div class="face f6">SOLVE IT</div>
+                </div>
+
+                <div class="cube inner">
+                    <div class="face f1"></div><div class="face f2"></div><div class="face f3"></div>
+                    <div class="face f4"></div><div class="face f5"></div><div class="face f6"></div>
+                </div>
+
+                <span class="shard" style="--x:-240px;--y:-120px;--z:70px;--d:0s"></span>
+                <span class="shard" style="--x:230px;--y:-90px;--z:-60px;--d:-1s"></span>
+                <span class="shard" style="--x:-190px;--y:110px;--z:-90px;--d:-2s"></span>
+                <span class="shard" style="--x:200px;--y:120px;--z:90px;--d:-3s"></span>
+                <span class="shard" style="--x:-40px;--y:-210px;--z:40px;--d:-1.5s"></span>
+                <span class="shard" style="--x:60px;--y:200px;--z:-40px;--d:-2.5s"></span>
+            </div>
+            <div class="ground-shadow"></div>
+        </div>
+    </header>
+
+    <!-- ================= CRIME TAPE ================= -->
+    <div class="tape" aria-hidden="true">
+        <div class="tape-inner">
+            <span>CRIME SCENE ◆ DO NOT CROSS ◆ CRIME SCENE ◆ DO NOT CROSS ◆ CRIME SCENE ◆ DO NOT CROSS ◆ CRIME SCENE ◆ DO NOT CROSS ◆ </span><span>CRIME SCENE ◆ DO NOT CROSS ◆ CRIME SCENE ◆ DO NOT CROSS ◆ CRIME SCENE ◆ DO NOT CROSS ◆ CRIME SCENE ◆ DO NOT CROSS ◆ </span>
+        </div>
+    </div>
+
+    <!-- ================= INCIDENT ================= -->
+    <section class="panel tilt reveal" data-tilt="4">
+        <span class="rec">REC</span>
+        <h2><span class="num">01</span>THE INCIDENT</h2>
+        <p class="story">{{ case.opening_story|linebreaksbr }}</p>
+    </section>
+
+    <!-- ================= VICTIM ================= -->
+    <section class="panel tilt reveal" data-tilt="4">
+        <h2><span class="num">02</span>VICTIM PROFILE</h2>
+        <div class="victim">
+            <div class="outline"><span>{{ case.victim_name|slice:":1" }}</span></div>
+            <div class="stats">
+                <div class="stat"><span>NAME</span><b>{{ case.victim_name }}</b></div>
+                <div class="stat"><span>AGE</span><b>{{ case.victim_age }}</b></div>
+                <div class="stat"><span>INCIDENT DATE</span><b>{{ case.incident_date }}</b></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= SUSPECTS ================= -->
+    <section class="panel reveal">
+        <h2><span class="num">03</span>SUSPECT PROFILES</h2>
+
+        <div class="grid">
+            {% for suspect in case.suspects.all %}
+                <article class="card tilt reveal" data-tilt="12">
+                    <span class="badge">SUSPECT {{ forloop.counter|stringformat:"02d" }}</span>
+                    <div class="suspect-top">
+                        <div class="hex">{{ suspect.name|slice:":1" }}</div>
+                        <div>
+                            <h3>{{ suspect.name }}</h3>
+                            <div class="meta">
+                                <span class="pill">AGE {{ suspect.age }}</span>
+                                <span class="pill">{{ suspect.occupation }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p>{{ suspect.description }}</p>
+                    <div class="statement"><strong>STATEMENT</strong>{{ suspect.statement }}</div>
+                </article>
+            {% empty %}
+                <p class="empty">No suspects added yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- ================= EVIDENCE ================= -->
+    <section class="panel reveal">
+        <h2><span class="num">04</span>PHYSICAL EVIDENCE</h2>
+
+        <div class="grid">
+            {% for item in case.evidence_items.all %}
+                {% if not item.is_hidden %}
+                    <article class="card tilt reveal" data-tilt="12">
+                        <span class="badge gold">EXHIBIT</span>
+                        <h3>{{ item.title }}</h3>
+                        <p>{{ item.description }}</p>
+
+                        {% if item.image %}
+                            <div class="img" data-full="{{ item.image.url }}">
+                                <img src="{{ item.image.url }}" alt="{{ item.title }}" loading="lazy">
+                                <span class="zoom">INSPECT</span>
+                            </div>
+                        {% endif %}
+                    </article>
+                {% endif %}
+            {% empty %}
+                <p class="empty">No evidence available.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- ================= WITNESSES ================= -->
+    <section class="panel reveal">
+        <h2><span class="num">05</span>WITNESS STATEMENTS</h2>
+
+        {% for witness in case.witness_statements.all %}
+            <div class="witness">
+                <div class="avatar">{{ witness.witness_name|slice:":1" }}</div>
+                <div class="bubble">
+                    <h3>{{ witness.witness_name }}
+                        <span class="wave"><i></i><i></i><i></i><i></i><i></i></span>
+                    </h3>
+                    <p>{{ witness.statement }}</p>
+                </div>
+            </div>
+        {% empty %}
+            <p class="empty">No witness statements available.</p>
+        {% endfor %}
+    </section>
+
+    <!-- ================= MISSION ================= -->
+    <section class="panel tilt reveal" data-tilt="3" id="mission">
+        <h2><span class="num">06</span>YOUR MISSION</h2>
+
+        <div class="mission-grid">
+            <div class="m-stat">
+                <div class="timer"><div><b data-count="{{ case.estimated_time }}">{{ case.estimated_time }}</b><small>MIN</small></div></div>
+                <div><span>ESTIMATED TIME</span><p>{{ case.estimated_time }} minutes</p></div>
+            </div>
+
+            <div class="m-stat">
+                <div class="coin">
+                    <span class="ce" style="--z:-4px"></span>
+                    <span class="ce" style="--z:-2px"></span>
+                    <span class="ce" style="--z:0px"></span>
+                    <span class="ce" style="--z:2px"></span>
+                    <span class="ce" style="--z:4px"></span>
+                    <span class="cb">C</span>
+                    <span class="cf">C</span>
+                </div>
+                <div><span>POTENTIAL REWARD</span><strong data-count="{{ case.reward_coins }}">{{ case.reward_coins }}</strong> <p style="display:inline">coins</p></div>
+            </div>
+        </div>
+
+        <p>Study the case carefully. Every detail matters.</p>
+
+        <a href="#mission" class="start-btn">REVIEW THE CASE</a>
+    </section>
+
+    <p class="end">END OF FILE</p>
+
+</div>
+
+<div class="lightbox" id="lightbox"><img alt=""></div>
+
+<script>
+(function () {
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var fine = window.matchMedia('(pointer: fine)').matches;
+
+    /* ---------- scroll progress ---------- */
+    var bar = document.querySelector('.progress i');
+    function onScroll() {
+        var h = document.documentElement.scrollHeight - window.innerHeight;
+        var p = h > 0 ? window.scrollY / h : 0;
+        bar.style.transform = 'scaleX(' + p + ')';
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    /* ---------- count up numbers ---------- */
+    function countUp(root) {
+        if (reduce) return;
+        root.querySelectorAll('[data-count]').forEach(function (el) {
+            var end = parseFloat(el.getAttribute('data-count'));
+            if (isNaN(end)) return;
+            var t0 = performance.now(), dur = 1400;
+            function step(t) {
+                var k = Math.min((t - t0) / dur, 1);
+                var e = 1 - Math.pow(1 - k, 3);
+                el.textContent = Math.round(end * e);
+                if (k < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        });
+    }
+
+    /* ---------- reveal on scroll ---------- */
+    document.querySelectorAll('.grid').forEach(function (g) {
+        g.querySelectorAll('.reveal').forEach(function (el, i) {
+            el.style.transitionDelay = (i % 6) * 90 + 'ms';
+        });
+    });
+    var items = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (e.isIntersecting) {
+                    e.target.classList.add('in');
+                    countUp(e.target);
+                    io.unobserve(e.target);
+                }
+            });
+        }, { threshold: 0.12 });
+        items.forEach(function (el) { io.observe(el); });
+    } else {
+        items.forEach(function (el) { el.classList.add('in'); });
+    }
+
+    /* ---------- 3D tilt + glare ---------- */
+    if (fine && !reduce) {
+        document.querySelectorAll('.tilt').forEach(function (el) {
+            var max = parseFloat(el.getAttribute('data-tilt')) || 6;
+            el.addEventListener('pointermove', function (e) {
+                var r = el.getBoundingClientRect();
+                var x = (e.clientX - r.left) / r.width;
+                var y = (e.clientY - r.top) / r.height;
+                el.style.setProperty('--ry', ((x - 0.5) * max * 2).toFixed(2) + 'deg');
+                el.style.setProperty('--rx', ((0.5 - y) * max * 2).toFixed(2) + 'deg');
+                el.style.setProperty('--gx', (x * 100).toFixed(1) + '%');
+                el.style.setProperty('--gy', (y * 100).toFixed(1) + '%');
+                el.classList.add('hot');
+            });
+            el.addEventListener('pointerleave', function () {
+                el.style.setProperty('--rx', '0deg');
+                el.style.setProperty('--ry', '0deg');
+                el.classList.remove('hot');
+            });
+        });
+
+        /* mouse parallax for hero scene + spotlight */
+        var stage = document.getElementById('stage');
+        window.addEventListener('mousemove', function (e) {
+            var nx = e.clientX / window.innerWidth - 0.5;
+            var ny = e.clientY / window.innerHeight - 0.5;
+            if (stage) {
+                stage.style.setProperty('--mx', (nx * 40).toFixed(1));
+                stage.style.setProperty('--my', (-ny * 30).toFixed(1));
+            }
+            document.documentElement.style.setProperty('--cx', e.clientX + 'px');
+            document.documentElement.style.setProperty('--cy', e.clientY + 'px');
+        }, { passive: true });
+    }
+
+    /* ---------- evidence lightbox ---------- */
+    var lb = document.getElementById('lightbox');
+    var lbImg = lb.querySelector('img');
+    document.querySelectorAll('.img').forEach(function (box) {
+        box.addEventListener('click', function () {
+            lbImg.src = box.getAttribute('data-full');
+            lb.classList.add('open');
+        });
+    });
+    lb.addEventListener('click', function () { lb.classList.remove('open'); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('open'); });
+
+    /* ---------- ember particles ---------- */
+    if (reduce) return;
+    var cv = document.getElementById('bg');
+    var ctx = cv.getContext('2d');
+    var W, H, P = [];
+    var COLORS = ['255,61,90', '255,122,61', '255,194,51', '255,255,255'];
+
+    function size() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+    size();
+    window.addEventListener('resize', size);
+
+    function make(init) {
+        return {
+            x: Math.random() * W,
+            y: init ? Math.random() * H : H + 10,
+            r: Math.random() * 2.2 + 0.6,
+            vy: Math.random() * 0.6 + 0.25,
+            vx: (Math.random() - 0.5) * 0.3,
+            a: Math.random() * 0.6 + 0.3,
+            c: COLORS[Math.floor(Math.random() * COLORS.length)],
+            ph: Math.random() * 6.28
+        };
+    }
+    for (var i = 0; i < 80; i++) P.push(make(true));
+
+    function frame() {
+        ctx.clearRect(0, 0, W, H);
+        for (var i = 0; i < P.length; i++) {
+            var p = P[i];
+            p.y -= p.vy;
+            p.ph += 0.02;
+            p.x += p.vx + Math.sin(p.ph) * 0.3;
+            if (p.y < -10) P[i] = make(false);
+            ctx.beginPath();
+            ctx.fillStyle = 'rgba(' + p.c + ',' + p.a + ')';
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = 'rgba(' + p.c + ',1)';
+            ctx.arc(p.x, p.y, p.r, 0, 6.2832);
+            ctx.fill();
+        }
+        requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>

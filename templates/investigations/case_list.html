@@ -1,0 +1,32 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Cases | CASEZERO</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+    <h1>AVAILABLE CASE FILES</h1>
+
+    {% for case in cases %}
+        <div class="case-card">
+            <h2>{{ case.title }}</h2>
+
+            <p>Case Number: {{ case.case_number }}</p>
+            <p>Difficulty: {{ case.get_difficulty_display }}</p>
+            <p>Location: {{ case.location }}</p>
+            <p>Victim: {{ case.victim_name }}</p>
+
+            <a href="#">OPEN CASE</a>
+        </div>
+    {% empty %}
+        <p>No published cases are available.</p>
+    {% endfor %}
+
+</body>
+</html>
