@@ -35,11 +35,43 @@
     </div>
 
     <div class="nav-actions">
-        <a href="/accounts/login/" class="login-btn">LOGIN</a>
-        <a href="/accounts/register/" class="join-btn">
+
+    {% if user.is_authenticated %}
+
+        <div class="user-nav">
+
+            <div class="user-nav-info">
+                <span class="user-welcome">DETECTIVE</span>
+
+                <strong>
+                    {{ user.full_name|default:user.username }}
+                </strong>
+            </div>
+
+            <form method="POST" action="{% url 'logout' %}" class="logout-form">
+    {% csrf_token %}
+
+    <button type="submit" class="logout-btn">
+        LOGOUT
+    </button>
+
+</form>
+
+        </div>
+
+    {% else %}
+
+        <a href="{% url 'login' %}" class="login-btn">
+            LOGIN
+        </a>
+
+        <a href="{% url 'register' %}" class="join-btn">
             JOIN THE INVESTIGATION <span>↗</span>
         </a>
-    </div>
+
+    {% endif %}
+
+</div>
 </nav>
 
 <main>

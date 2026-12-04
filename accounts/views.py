@@ -47,24 +47,27 @@ class RegistrationForm(forms.ModelForm):
 
 
 def register(request):
-    if request.user.is_authenticated:
-        return redirect("home")
 
     if request.method == "POST":
+
         form = RegistrationForm(request.POST)
 
         if form.is_valid():
-            user = form.save()
 
-            # Log the detective in after successful registration
-            login(request, user)
+            form.save()
 
             messages.success(
                 request,
-                "Your detective account has been created successfully!"
+                "Your account has been created! Please log in."
             )
-            return redirect("home")
+
+            return redirect('login')
+
     else:
         form = RegistrationForm()
 
-    return render(request, "accounts/register.html", {"form": form})
+    return render(
+        request,
+        'accounts/register.html',
+        {'form': form}
+    )
